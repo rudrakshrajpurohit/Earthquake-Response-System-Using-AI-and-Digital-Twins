@@ -1,0 +1,168 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base resets ─────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans text-slate-800 dark:text-slate-100 bg-surface-50 dark:bg-surface-900 antialiased;
+    transition: background-color 0.3s ease, color 0.2s ease;
+  }
+
+  ::selection {
+    @apply bg-primary-200 dark:bg-primary-800;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { @apply bg-transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-slate-300 dark:bg-slate-700 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-primary-400 dark:bg-primary-600; }
+}
+
+/* ── Reusable component classes ──────────────────────────── */
+@layer components {
+
+  /* Cards */
+  .card {
+    @apply bg-white dark:bg-surface-850 border border-slate-200 dark:border-slate-700/60 rounded-2xl shadow-sm;
+  }
+
+  .card-glass {
+    @apply bg-white/70 dark:bg-surface-850/60 backdrop-blur-xl border border-white/40 dark:border-slate-700/40 rounded-2xl shadow-glass dark:shadow-glass-dark;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white focus:ring-primary-500 shadow-glow-sm hover:shadow-glow;
+  }
+
+  .btn-secondary {
+    @apply btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:ring-slate-400;
+  }
+
+  .btn-ghost {
+    @apply btn hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 focus:ring-slate-400;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-500 hover:bg-red-600 text-white focus:ring-red-500;
+  }
+
+  .btn-sm  { @apply px-3.5 py-2 text-sm; }
+  .btn-md  { @apply px-5 py-2.5 text-sm; }
+  .btn-lg  { @apply px-7 py-3.5 text-base; }
+  .btn-xl  { @apply px-8 py-4 text-lg; }
+
+  /* Inputs */
+  .input-field {
+    @apply w-full bg-white dark:bg-surface-850 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500
+      focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
+      transition-all duration-200;
+  }
+
+  .input-label {
+    @apply block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full;
+  }
+  .badge-primary { @apply badge bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300; }
+  .badge-green   { @apply badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300; }
+  .badge-amber   { @apply badge bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300; }
+  .badge-red     { @apply badge bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300; }
+
+  /* Toast */
+  .toast {
+    @apply fixed top-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium shadow-lg animate-slide-up;
+  }
+  .toast-success { @apply toast bg-emerald-500 text-white; }
+  .toast-error   { @apply toast bg-red-500 text-white; }
+  .toast-info    { @apply toast bg-primary-600 text-white; }
+
+  /* Section heading */
+  .section-title {
+    @apply text-2xl font-bold text-slate-900 dark:text-white;
+  }
+  .section-sub {
+    @apply text-slate-500 dark:text-slate-400 text-sm mt-1;
+  }
+
+  /* Shimmer skeleton */
+  .skeleton {
+    @apply bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200 dark:from-slate-700 dark:via-slate-600 dark:to-slate-700 rounded-lg animate-pulse;
+    background-size: 200% 100%;
+  }
+}
+
+/* ── Utilities ───────────────────────────────────────────── */
+@layer utilities {
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-accent-violet;
+  }
+
+  .glass-surface {
+    @apply bg-white/60 dark:bg-surface-850/50 backdrop-blur-xl border border-white/30 dark:border-slate-700/30;
+  }
+
+  .center-abs {
+    @apply absolute top-1/2  left-1/2 -translate-x-1/2 -translate-y-1/2;
+  }
+}
+
+/* ── Leaflet dark theme overrides ────────────────────────────── */
+.leaflet-tile {
+  filter: brightness(0.75) saturate(0.7) hue-rotate(200deg);
+}
+.leaflet-container {
+  background: #0a0f1e;
+  font-family: "Inter", sans-serif;
+}
+.leaflet-popup-content-wrapper {
+  background: #151e35;
+  border: 1px solid #1d2a47;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  color: #e2e8f0;
+}
+.leaflet-popup-tip {
+  background: #151e35;
+}
+.leaflet-control-attribution {
+  background: rgba(10,15,30,0.8) !important;
+  color: #475569 !important;
+  font-size: 9px !important;
+}
+.leaflet-control-zoom a {
+  background: #151e35 !important;
+  border-color: #1d2a47 !important;
+  color: #94a3b8 !important;
+}
+.leaflet-control-zoom a:hover {
+  background: #1d2a47 !important;
+  color: #e2e8f0 !important;
+}
+
+/* ── ER surface class utilities ─────────────────────────────── */
+@layer utilities {
+  .bg-er-bg   { background: linear-gradient(160deg, #0a0f1e 0%, #0f1629 60%, #0a0e1c 100%); }
+  .bg-er-900  { background-color: #0a0f1e; }
+  .bg-er-850  { background-color: #0f1629; }
+  .bg-er-800  { background-color: #151e35; }
+  .bg-er-700  { background-color: #1d2a47; }
+  .border-er-700 { border-color: #1d2a47; }
+}
