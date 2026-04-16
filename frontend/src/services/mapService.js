@@ -29,8 +29,8 @@ export const MAP_CONFIG = {
 // ── Risk classification ────────────────────────────────────────
 // Returns risk level and display metadata for a given magnitude.
 export function getRiskLevel(magnitude) {
-  if (magnitude >= 6.0) return { level: "high",   label: "High Risk",    color: "#dc2626", fillColor: "#ef4444" };
-  if (magnitude >= 4.0) return { level: "medium", label: "Medium Risk",  color: "#d97706", fillColor: "#f59e0b" };
+  if (magnitude > 6.0) return { level: "high",   label: "High Risk",    color: "#dc2626", fillColor: "#ef4444" };
+  if (magnitude >= 4.0) return { level: "medium", label: "Moderate Risk",color: "#d97706", fillColor: "#f59e0b" };
   return                       { level: "safe",   label: "Low Risk",     color: "#059669", fillColor: "#10b981" };
 }
 
@@ -71,18 +71,45 @@ export function buildPopupContent(quake) {
   `;
 }
 
-// ── Sample / mock data ────────────────────────────────────────
-// Used when the backend hasn't returned real data yet.
-export const MOCK_EARTHQUAKES = [
-  { id: "1", location: "Türkiye",       latitude: 37.8,  longitude: 37.2,  magnitude: 7.8, depth: 18,  timestamp: new Date(Date.now() - 3600000 * 2).toISOString() },
-  { id: "2", location: "Japan (Honshu)",latitude: 36.0,  longitude: 141.0, magnitude: 5.4, depth: 40,  timestamp: new Date(Date.now() - 3600000 * 5).toISOString() },
-  { id: "3", location: "Indonesia",     latitude: -6.2,  longitude: 107.0, magnitude: 6.1, depth: 55,  timestamp: new Date(Date.now() - 3600000 * 8).toISOString() },
-  { id: "4", location: "Chile",         latitude: -30.2, longitude: -71.5, magnitude: 4.9, depth: 30,  timestamp: new Date(Date.now() - 3600000 * 12).toISOString() },
-  { id: "5", location: "Nepal",         latitude: 28.1,  longitude: 84.6,  magnitude: 5.9, depth: 10,  timestamp: new Date(Date.now() - 3600000 * 18).toISOString() },
-  { id: "6", location: "California, US",latitude: 36.7,  longitude: -121.4,magnitude: 3.8, depth: 8,   timestamp: new Date(Date.now() - 3600000 * 24).toISOString() },
-  { id: "7", location: "Iran",          latitude: 32.5,  longitude: 49.0,  magnitude: 6.3, depth: 22,  timestamp: new Date(Date.now() - 3600000 * 30).toISOString() },
-  { id: "8", location: "Mexico",        latitude: 17.5,  longitude: -101.0,magnitude: 5.2, depth: 35,  timestamp: new Date(Date.now() - 3600000 * 36).toISOString() },
-];
+// ── AI Prediction Popup HTML ───────────────────────────────────
+// Used when "Show Prediction" mode is active — shows AI risk score.
+export function buildAIPredictionPopup(quake) {
+  const { riskScore, riskClass } = quake;
+  if (!riskClass) return buildPopupContent(quake);
+  return `
+    <div style="font-family:Inter,sans-serif;min-width:200px">
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px">${quake.location ?? "Unknown"}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+        <span style="background:${riskClass.color};color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:600">
+          ${riskClass.icon} ${riskClass.label}
+        </span>
+      </div>
+      <table style="width:100%;font-size:11px;border-collapse:collapse">
+        <tr>
+          <td style="color:#94a3b8;padding:2px 0">📊 Magnitude</td>
+          <td style="color:#e2e8f0;font-weight:600;text-align:right">${quake.magnitude?.toFixed(1) ?? "—"}</td>
+        </tr>
+        <tr>
+          <td style="color:#94a3b8;padding:2px 0">🌍 Depth</td>
+          <td style="color:#e2e8f0;font-weight:600;text-align:right">${quake.depth != null ? quake.depth + " km" : "—"}</td>
+        </tr>
+        <tr>
+          <td style="color:#94a3b8;padding:2px 0">🤖 AI Risk Score</td>
+          <td style="color:${riskClass.color};font-weight:700;text-align:right">${riskScore}</td>
+        </tr>
+        <tr>
+          <td style="color:#94a3b8;padding:2px 0">⚠️ Risk Level</td>
+          <td style="color:${riskClass.color};font-weight:700;text-align:right">${riskClass.label}</td>
+        </tr>
+      </table>
+      <div style="font-size:10px;color:#475569;margin-top:6px;border-top:1px solid #1e293b;padding-top:4px">
+        Impact zone radius: ${Math.round(quake.magnitude * 20)} km
+      </div>
+    </div>
+  `;
+}
+
+// Mock data removed as we use real-time USGS data.
 
 // ── City Mock Data (Buildings geojson + Hospitals) ────────────
 export const CHENNAI_BUILDINGS = {
@@ -115,7 +142,65 @@ export const CHENNAI_BUILDINGS = {
   ]
 };
 
+export const CHENNAI_ROADS = [
+  // Anna Salai (Mount Road)
+  [[13.0827, 80.2707], [13.0610, 80.2600], [13.0234, 80.2312], [13.0034, 80.2078]],
+  // GST Road
+  [[13.0034, 80.2078], [12.9815, 80.1980], [12.9249, 80.1200]],
+  // OMR
+  [[13.0012, 80.2565], [12.9800, 80.2500], [12.9500, 80.2400], [12.9000, 80.2300]],
+  // 100 Feet Road (Jawaharlal Nehru Road)
+  [[13.0850, 80.2101], [13.0450, 80.2050], [13.0234, 80.2012], [13.0012, 80.2000]],
+  // ECR (East Coast Road)
+  [[12.9815, 80.2600], [12.9500, 80.2600], [12.9000, 80.2550]],
+  // Poonamallee High Road starts Central towards West
+  [[13.0827, 80.2707], [13.0830, 80.2400], [13.0850, 80.2101], [13.0800, 80.1500]],
+  // Arcot Road
+  [[13.0500, 80.2300], [13.0450, 80.2000], [13.0400, 80.1700]],
+  // Velachery Main Road
+  [[13.0234, 80.2312], [13.0000, 80.2200], [12.9815, 80.2180]],
+  // Inner Ring Road connects Anna Nagar to Velachery
+  [[13.0850, 80.2101], [13.0600, 80.2100], [13.0200, 80.2150], [12.9815, 80.2180]],
+];
+
 export const CHENNAI_HOSPITALS = [
   { id: "h1", name: "Rajiv Gandhi GH", lat: 13.0803, lng: 80.2762 },
   { id: "h2", name: "Apollo Main Hosp", lat: 13.0610, lng: 80.2486 },
 ];
+
+// ── Evacuation Shelters (Chennai) ──────────────────────────────
+export const CHENNAI_SHELTERS = [
+  { id: "s1", name: "Chennai Central Relief Shelter",  lat: 13.0827, lng: 80.2752, capacity: 2000, icon: "🏠" },
+  { id: "s2", name: "Adyar Flood Relief Camp",         lat: 13.0012, lng: 80.2565, capacity: 1500, icon: "⛺" },
+  { id: "s3", name: "Velachery Community Center",      lat: 12.9815, lng: 80.2180, capacity: 1200, icon: "🏛️" },
+  { id: "s4", name: "Anna Nagar Civil Shelter",        lat: 13.0850, lng: 80.2101, capacity: 1800, icon: "🏢" },
+  { id: "s5", name: "Tambaram Emergency Hub",          lat: 12.9249, lng: 80.1000, capacity: 1000, icon: "🏕️" },
+];
+
+/**
+ * Haversine distance (km) between two lat/lng points.
+ */
+export function haversineDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/**
+ * Returns the nearest shelter from CHENNAI_SHELTERS to (lat, lng).
+ */
+export function findNearestShelter(lat, lng) {
+  let nearest = null;
+  let minDist = Infinity;
+  for (const shelter of CHENNAI_SHELTERS) {
+    const dist = haversineDistance(lat, lng, shelter.lat, shelter.lng);
+    if (dist < minDist) { minDist = dist; nearest = shelter; }
+  }
+  return { shelter: nearest, distanceKm: minDist };
+}

@@ -9,7 +9,7 @@ import {
 } from "recharts";
 import { BarChart3, TrendingUp, Globe, RefreshCw } from "lucide-react";
 import { getEarthquakeHistory } from "../services/api";
-import { MOCK_EARTHQUAKES, getRiskLevel } from "../services/mapService";
+import { getRiskLevel } from "../services/mapService";
 import { ResultSkeleton } from "../components/Loader";
 
 // ── Build chart datasets from earthquake list ─────────────────
@@ -73,18 +73,37 @@ export default function Analytics() {
   const [loading,  setLoading]  = useState(true);
   const [refreshed, setRefreshed] = useState(0);
 
-  // Blend mock + API history
-  const allEvents = [...MOCK_EARTHQUAKES, ...history];
+  const [liveData, setLiveData] = useState([]);
+
+  // Blend live + API history
+  const allEvents = [...liveData, ...history];
   const { magDist, timeline, riskPie } = buildCharts(allEvents);
 
   useEffect(() => {
     (async () => {
       setLoading(true);
       try {
-        const data = await getEarthquakeHistory();
-        setHistory(data);
-      } catch {
-        // silently fall back to mock data
+        // Fetch historical data from backend
+        const historyData = await getEarthquakeHistory().catch(() => []);
+        setHistory(historyData);
+
+        // Fetch live USGS data
+        const res = await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson");
+        const usgsDocs = await res.json();
+        
+        const mappedUSGS = (usgsDocs.features || []).map((feature) => ({
+          id: feature.id,
+          location: feature.properties.place,
+          latitude: feature.geometry.coordinates[1],
+          longitude: feature.geometry.coordinates[0],
+          magnitude: feature.properties.mag,
+          depth: feature.geometry.coordinates[2],
+          timestamp: new Date(feature.properties.time).toISOString(),
+        }));
+        setLiveData(mappedUSGS);
+
+      } catch (err) {
+        console.error(err);
       } finally {
         setLoading(false);
       }

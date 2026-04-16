@@ -166,3 +166,23 @@
   .bg-er-700  { background-color: #1d2a47; }
   .border-er-700 { border-color: #1d2a47; }
 }
+
+/* ── Evacuation tooltip styling on shelter markers ── */
+.leaflet-tooltip.evacuation-tooltip,
+.evacuation-tooltip {
+  background: #0f1629;
+  border: 1px solid #10b981;
+  border-radius: 8px;
+  color: #a7f3d0;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #10b98133;
+}
+.leaflet-tooltip.evacuation-tooltip::before,
+.evacuation-tooltip::before {
+  border-top-color: #10b981;
+}
+

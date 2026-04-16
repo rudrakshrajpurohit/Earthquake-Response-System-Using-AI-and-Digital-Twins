@@ -22,35 +22,24 @@ export default function PredictionForm({ onSubmit, loading }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!location.trim() || loading) return;
+    if (loading) return;
 
     // Build natural-language input for the AI backend
     const inputText =
-      `Earthquake event: Location: ${location}, ` +
+      `Earthquake event: Location: Chennai, India, ` +
       `Magnitude: ${magnitude.toFixed(1)}, ` +
       `Depth: ${depth} km. ` +
       `Assess damage level, affected risk zones, and suggest emergency response actions.`;
 
-    onSubmit(inputText, { location, magnitude, depth });
+    onSubmit(inputText, { location: "Chennai, India", magnitude, depth });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
 
-      {/* Location */}
-      <div>
-        <label className="input-label flex items-center gap-1.5">
-          <MapPin size={13} className="text-primary-400" /> Location / Region
-        </label>
-        <input
-          id="eq-location"
-          type="text"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          placeholder="e.g. Istanbul, Turkey"
-          disabled={loading}
-          className="input-field"
-        />
+      {/* Location (hidden, defaults to Chennai) */}
+      <div className="hidden">
+        <input type="text" value="Chennai, India" readOnly />
       </div>
 
       {/* Magnitude slider */}
@@ -113,7 +102,7 @@ export default function PredictionForm({ onSubmit, loading }) {
       {/* Submit */}
       <motion.button
         type="submit"
-        disabled={!location.trim() || loading}
+        disabled={loading}
         id="predict-btn"
         className="btn-primary btn-md w-full group"
         whileHover={{ scale: 1.01 }}
